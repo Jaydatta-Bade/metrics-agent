@@ -129,4 +129,4 @@ jobs:
       - name: Smoke test
         run: |
           curl -fsS --retry 3 -H "Authorization: Bearer ${{ steps.idtoken.outputs.id_token }}" \
-            "$URL/healthz"
+            "$URL/health"

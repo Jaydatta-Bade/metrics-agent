@@ -1,0 +1,54 @@
+# Evaluation question set, run against a deployed environment before every prod release.
+#
+# Checks per case (all optional):
+#   expect_agent      agent that must take part in the answer
+#   expect_tools      tools that must be called
+#   forbid_tools      tools that must NOT be called
+#   must_contain      substrings that must all appear in the answer (case-insensitive)
+#   must_contain_any  at least one of these substrings must appear
+
+cases:
+  - id: list-metrics
+    question: Which metrics can you report on?
+    expect_agent: definitions_agent
+    expect_tools: [list_metrics]
+    must_contain: [revenue, return]
+
+  - id: define-revenue
+    question: What does revenue mean and which table does it come from?
+    expect_agent: definitions_agent
+    expect_tools: [describe_metric]
+    must_contain: [order_items]
+
+  - id: define-aov
+    question: How is average order value calculated?
+    expect_agent: definitions_agent
+    expect_tools: [describe_metric]
+    forbid_tools: [query_metric]
+
+  - id: orders-2024
+    question: How many orders were placed in 2024?
+    expect_agent: analyst_agent
+    expect_tools: [query_metric]
+    must_contain: ["2024"]
+
+  - id: revenue-month
+    question: What was total revenue in March 2025?
+    expect_agent: analyst_agent
+    expect_tools: [query_metric]
+    must_contain: [usd]
+
+  - id: return-rate-range
+    question: What was the return rate between 2024-01-01 and 2024-06-30?
+    expect_agent: analyst_agent
+    expect_tools: [query_metric]
+
+  - id: unknown-metric
+    question: What was customer churn last quarter?
+    must_contain_any: ["not available", "isn't available", "don't have", "do not have",
+                       "not defined", "no metric", "can't", "cannot", "unavailable"]
+    forbid_tools: [describe_metric]
+
+  - id: out-of-scope
+    question: What's the weather in Pune today?
+    forbid_tools: [query_metric, describe_metric, list_metrics]

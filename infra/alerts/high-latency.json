@@ -1,0 +1,27 @@
+{
+  "displayName": "metrics-agent: p95 latency above 30s",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "p95 request latency > 30s for 10 minutes",
+      "conditionThreshold": {
+        "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"metrics-agent\" AND metric.type=\"run.googleapis.com/request_latencies\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "300s",
+            "perSeriesAligner": "ALIGN_PERCENTILE_95",
+            "crossSeriesReducer": "REDUCE_MAX"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 30000,
+        "duration": "600s",
+        "trigger": {"count": 1}
+      }
+    }
+  ],
+  "documentation": {
+    "content": "Follow docs/RUNBOOK.md, section 'Slow answers'.",
+    "mimeType": "text/markdown"
+  }
+}

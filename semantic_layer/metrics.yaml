@@ -1,0 +1,56 @@
+# Semantic layer: the single source of truth for every metric the agents can report.
+#
+# Each metric is a parameterised BigQuery query. The agents never write SQL themselves;
+# they pick a metric by name and pass a date range, which is bound as a query parameter.
+# Onboarding a new metric = add an entry here + an eval case in evals/questions.yaml.
+
+metrics:
+  total_orders:
+    description: Number of distinct orders placed in the period, regardless of status.
+    unit: orders
+    owner: analytics-team
+    lineage:
+      - bigquery-public-data.thelook_ecommerce.orders
+    sql: |
+      SELECT COUNT(DISTINCT order_id) AS value
+      FROM `bigquery-public-data.thelook_ecommerce.orders`
+      WHERE DATE(created_at) BETWEEN @start_date AND @end_date
+
+  revenue:
+    description: >
+      Gross revenue in USD: sum of item sale prices for items created in the period,
+      excluding cancelled and returned items.
+    unit: USD
+    owner: finance-team
+    lineage:
+      - bigquery-public-data.thelook_ecommerce.order_items
+    sql: |
+      SELECT ROUND(SUM(sale_price), 2) AS value
+      FROM `bigquery-public-data.thelook_ecommerce.order_items`
+      WHERE DATE(created_at) BETWEEN @start_date AND @end_date
+        AND status NOT IN ('Cancelled', 'Returned')
+
+  avg_order_value:
+    description: >
+      Average order value in USD: revenue divided by the number of distinct orders
+      that contributed to it (cancelled and returned items excluded).
+    unit: USD
+    owner: finance-team
+    lineage:
+      - bigquery-public-data.thelook_ecommerce.order_items
+    sql: |
+      SELECT ROUND(SAFE_DIVIDE(SUM(sale_price), COUNT(DISTINCT order_id)), 2) AS value
+      FROM `bigquery-public-data.thelook_ecommerce.order_items`
+      WHERE DATE(created_at) BETWEEN @start_date AND @end_date
+        AND status NOT IN ('Cancelled', 'Returned')
+
+  return_rate:
+    description: Share of orders placed in the period whose status is Returned, as a percentage.
+    unit: percent
+    owner: operations-team
+    lineage:
+      - bigquery-public-data.thelook_ecommerce.orders
+    sql: |
+      SELECT ROUND(100 * SAFE_DIVIDE(COUNTIF(status = 'Returned'), COUNT(*)), 2) AS value
+      FROM `bigquery-public-data.thelook_ecommerce.orders`
+      WHERE DATE(created_at) BETWEEN @start_date AND @end_date

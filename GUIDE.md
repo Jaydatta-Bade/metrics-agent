@@ -120,7 +120,7 @@ Call the private service. `--no-allow-unauthenticated` means you need an identit
 
 ```bash
 URL=$(gcloud run services describe metrics-agent-staging --region $REGION --format 'value(status.url)')
-curl -s $URL/healthz -H "Authorization: Bearer $(gcloud auth print-identity-token)"
+curl -s $URL/health -H "Authorization: Bearer $(gcloud auth print-identity-token)"
 curl -s $URL/ask -H "Authorization: Bearer $(gcloud auth print-identity-token)" \
   -H 'content-type: application/json' -d '{"question":"How many orders in 2024?"}' | jq
 ```

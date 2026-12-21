@@ -24,7 +24,7 @@ SQL). Adding a metric means editing config, not code.
 |---|---|
 | `app/agent.py` | Coordinator + two specialist agents (Google ADK) |
 | `app/tools.py` | Tools the agents call; BigQuery with bound parameters and a bytes cap |
-| `app/main.py` | FastAPI service: `/ask`, `/healthz`, structured logs |
+| `app/main.py` | FastAPI service: `/ask`, `/health`, structured logs |
 | `semantic_layer/metrics.yaml` | Metric definitions and lineage |
 | `evals/` | Eval question set + runner used as a release gate |
 | `tests/` | Unit tests, no cloud calls |

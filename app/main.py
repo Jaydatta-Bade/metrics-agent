@@ -77,8 +77,8 @@ async def run_agent(question: str, session_id: str) -> AgentResult:
     return result
 
 
-@app.get("/healthz")
-def healthz() -> dict:
+@app.get("/health")
+def health() -> dict:
     """Liveness check used by smoke tests."""
     settings = get_settings()
     return {"status": "ok", "env": settings.environment, "model": settings.model}
